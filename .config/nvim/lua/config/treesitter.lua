@@ -1,5 +1,6 @@
 require('nvim-treesitter').install({
-  "typescript", "javascript", "tsx", "json", "lua", "html", "css", "ruby", "markdown", "vimdoc", "bash", "go", "c_sharp"
+  "typescript", "javascript", "tsx", "json", "lua", "html", "css", "ruby", "markdown", "vimdoc", "bash", "go",
+  "c_sharp", "fsharp", "xml"
 })
 
 vim.api.nvim_create_autocmd('FileType', {

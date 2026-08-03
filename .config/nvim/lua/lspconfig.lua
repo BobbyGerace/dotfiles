@@ -1,6 +1,21 @@
 local on_attach = require("config/shared/on_attach")
 local capabilities = require('cmp_nvim_lsp').default_capabilities(vim.lsp.protocol.make_client_capabilities())
 
+-- vim.fs.root() only matches literal filenames, so markers like *.sln need a
+-- predicate. Patterns are tried in order, so the earlier ones win outright.
+local function root_dir_by_pattern(patterns)
+  return function(bufnr, on_dir)
+    local fname = vim.api.nvim_buf_get_name(bufnr)
+    for _, pattern in ipairs(patterns) do
+      local dir = vim.fs.root(fname, function(name) return name:match(pattern) ~= nil end)
+      if dir then
+        return on_dir(dir)
+      end
+    end
+    on_dir(nil)
+  end
+end
+
 vim.diagnostic.config({
   virtual_lines = {
    -- Only show virtual line diagnostics for the current cursor line
@@ -88,14 +103,38 @@ if csharp_ls_path ~= "" then
     cmd = { csharp_ls_path },
     cmd_env = { DOTNET_ROOT = '/usr/local/share/dotnet' },
     filetypes = { 'cs' },
-    root_dir = function(bufnr, on_dir)
-      local fname = vim.api.nvim_buf_get_name(bufnr)
-      on_dir(vim.fs.root(fname, '*.sln') or vim.fs.root(fname, '*.csproj') or vim.fs.root(fname, '.git'))
-    end,
+    root_dir = root_dir_by_pattern({ '%.sln$', '%.csproj$', '^%.git$' }),
     on_attach = on_attach,
     capabilities = capabilities,
   }
   vim.lsp.enable('csharp_ls')
+end
+
+-- F#
+local fsautocomplete_path = vim.fn.exepath('fsautocomplete')
+if fsautocomplete_path ~= "" then
+  vim.lsp.config.fsautocomplete = {
+    cmd = { fsautocomplete_path, '--adaptive-lsp-server-enabled' },
+    cmd_env = { DOTNET_ROOT = '/usr/local/share/dotnet' },
+    filetypes = { 'fsharp' },
+    root_dir = root_dir_by_pattern({ '%.sln$', '%.fsproj$', '^%.git$' }),
+    init_options = { AutomaticWorkspaceInit = true },
+    settings = {
+      FSharp = {
+        keywordsAutocomplete = true,
+        externalAutocomplete = false,
+        unionCaseStubGeneration = true,
+        recordStubGeneration = true,
+        interfaceStubGeneration = true,
+        addFsiWatcher = true,
+        enableAnalyzers = true,
+        enableReferenceCodeLens = true,
+      },
+    },
+    on_attach = on_attach,
+    capabilities = capabilities,
+  }
+  vim.lsp.enable('fsautocomplete')
 end
 
 -- Tailwind CSS
