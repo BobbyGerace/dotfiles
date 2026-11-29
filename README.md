@@ -6,7 +6,7 @@ Note: these instructions assume you're using macOS. They work with other environ
 
 First install homebrew, node, wezterm, and neovim. (You may need to install the latest Neovim from source for all the plugins to work)
 
-## Homebrew dependencies
+## Homebrew dependencies (for macOS)
 
 ```bash
 brew install \
@@ -16,13 +16,28 @@ ripgrep \
 jesseduffield/lazygit/lazygit \
 bat \
 git-delta \
-dotnet
+dotnet \
+tree-sitter-cli
+```
+
+## Apt dependencies (for Ubuntu / Debian)
+
+```bash
+sudo apt install \
+tmux \
+ranger \
+ripgrep \
+lazygit \
+bat \
+git-delta \
+dotnet \
+tree-sitter-cli
 ```
 
 ## npm dependencies
 
 ```bash
-sudo npm install -g \
+npm install -g \
 typescript \
 typescript-language-server \
 prettier \
