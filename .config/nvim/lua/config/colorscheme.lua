@@ -39,7 +39,7 @@ local themes = {
     -- theme_name = 'rose-pine-moon',
   },
   neomodern = {
-    "cdmill/neomodern.nvim",
+    "casedami/neomodern.nvim",
     -- theme_name = 'iceclimber',
     -- theme_name = 'campfire',
     theme_name = 'darkforest',
@@ -75,7 +75,7 @@ local themes = {
     "webhooked/kanso.nvim",
     -- theme_name = "kanso-mist",
     -- theme_name = "kanso-zen",
-    theme_name = "kanso-ink",
+    theme_name = "kanso-zen",
     lualine_name = "kanso"
   },
   everforest = { 
@@ -85,7 +85,7 @@ local themes = {
   }
 }
 
-local theme_name = 'catppuccin'
+local theme_name = 'kanso'
 local current_theme = themes[theme_name]
 
 local default_config = function() require(theme_name).setup({}) end
