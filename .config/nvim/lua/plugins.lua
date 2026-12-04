@@ -86,6 +86,12 @@ local lazy_specs = {
   -- Nice git stuff
   { 'tpope/vim-fugitive' },
 
+  -- diff / merge viewer
+  {
+    'sindrets/diffview.nvim',
+    dependencies = { 'nvim-tree/nvim-web-devicons' },
+  },
+
 
   -- TypeScript tools
   {

@@ -17,6 +17,9 @@ alias confedit="nvim ~/dotfiles"
 
 export PATH="$HOME/scripts:$PATH"
 
+export EDITOR=vim
+export VISUAL=vim
+
 alias :q="exit"
 
 alias lazygit="lazygit --use-config-file=$HOME/.config/lazygit/config.yml"
@@ -59,4 +62,3 @@ pnpmf() {
   shift
   pnpm --filter "${pkg_prefix}*" "$@"
 }
-

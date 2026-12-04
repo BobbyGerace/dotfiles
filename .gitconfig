@@ -34,3 +34,6 @@
 	helper = !/opt/homebrew/bin/gh auth git-credential
 [gtr "ai"]
 	default = claude
+[credential "https://git.wonderly.info"]
+	helper = 
+	helper = !/opt/homebrew/bin/tea login helper

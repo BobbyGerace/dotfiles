@@ -113,6 +113,31 @@ end
 -- F#
 local fsautocomplete_path = vim.fn.exepath('fsautocomplete')
 if fsautocomplete_path ~= "" then
+  -- FSAC 0.83.0 emits a negative semantic-token length (wrapped to ~4.29e9 as uint32)
+  -- on incomplete expressions such as `arr[1..x`. The token -> range loop in
+  -- vim/lsp/semantic_tokens.lua walks one line per iteration until the length runs
+  -- out, so nvim wedges at 100% CPU for minutes. Drop tokens with a bogus length.
+  local function scrub_semantic_tokens(result)
+    if type(result) ~= 'table' then
+      return
+    end
+    local function scrub(data)
+      if type(data) ~= 'table' then
+        return
+      end
+      -- tokens are 5 ints each: delta_line, delta_start, length, type, modifiers
+      for i = 3, #data, 5 do
+        if data[i] >= 2 ^ 31 then
+          data[i] = 0
+        end
+      end
+    end
+    scrub(result.data)
+    for _, edit in ipairs(result.edits or {}) do
+      scrub(edit.data)
+    end
+  end
+
   vim.lsp.config.fsautocomplete = {
     cmd = { fsautocomplete_path, '--adaptive-lsp-server-enabled' },
     cmd_env = { DOTNET_ROOT = '/usr/local/share/dotnet' },
@@ -131,6 +156,19 @@ if fsautocomplete_path ~= "" then
         enableReferenceCodeLens = true,
       },
     },
+    on_init = function(client)
+      local request = client.request
+      client.request = function(self, method, params, handler, bufnr, opts)
+        if handler and type(method) == 'string' and method:find('semanticTokens', 1, true) then
+          local inner = handler
+          handler = function(err, result, ctx, cfg)
+            scrub_semantic_tokens(result)
+            return inner(err, result, ctx, cfg)
+          end
+        end
+        return request(self, method, params, handler, bufnr, opts)
+      end
+    end,
     on_attach = on_attach,
     capabilities = capabilities,
   }
